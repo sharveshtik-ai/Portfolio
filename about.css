@@ -1,0 +1,24 @@
+body{
+    background-image:url("C:/Users/sharv/Downloads/e2aa8c325b57390de122c691379827db.jpg");
+}
+.hio{
+    color:white;
+    text-align:center;
+    text-decoration:underline;
+}
+
+.new{
+    width:200px;
+    height:200px;
+}
+
+.fer{
+    font-family: 'Poppins', sans-serif;
+    color:antiquewhite;
+    font-size:20px;
+}
+.yui{
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+}

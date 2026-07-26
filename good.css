@@ -1,0 +1,89 @@
+body {
+    margin: 0;
+    padding: 0;
+    background-image: url("C:/Users/sharv/OneDrive/Documents/iqube/7414b68ff70380dbfeda5518fa987375.jpg");
+    background-size: cover;
+}
+
+h1 {
+    text-align: center;
+    text-decoration: underline;
+}
+
+.login-chew {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 20px;
+}
+
+.login-po {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.happy {
+    font-family: 'Roboto', serif;
+    font-size: 20px;
+    max-width: 700px;
+}
+
+/* Everything that used to be positioned with giant margins now lives here */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    margin-top: 50px;
+}
+
+.socials {
+    display: flex;
+    gap: 16px;
+}
+
+.cacao,
+.kui {
+    height: 40px;
+    width: 40px;
+    object-fit: contain;
+}
+
+.nav-menu {
+    display: flex;
+    gap: 16px;
+}
+
+.nav-menu a {
+    text-decoration: none;
+}
+
+.nav-btn {
+    font-family: 'Poppins', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    font-style: italic;
+    color: #0077ff;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: #ffffff;
+    border: none;
+    border-radius: 30px;
+    padding: 12px 28px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.nav-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.hfo{
+    display:flex;
+    text-align:center;
+    justify-content:space-around;
+}

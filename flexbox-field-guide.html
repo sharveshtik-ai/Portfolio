@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Flexbox Field Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+  :root{
+    --paper:#EEF1F0;
+    --paper-dim:#E2E7E4;
+    --ink:#152321;
+    --ink-soft:#4B5A57;
+    --line:#C7D0CB;
+    --teal:#1C7C74;
+    --teal-deep:#0F5C56;
+    --amber:#E38B29;
+    --brick:#B4482F;
+    --box-a:#F7EFE1;
+    --box-b:#E7F0EE;
+    --box-c:#F1E5E7;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+    --display: 'Space Grotesk', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:28px 28px;
+    background-attachment:local;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:48px 24px 120px;}
+
+  header.hero{
+    padding:20px 0 36px;
+    border-bottom:2px solid var(--ink);
+    margin-bottom:40px;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--teal-deep);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--amber);display:inline-block;}
+  h1{
+    font-family:var(--display);
+    font-weight:700;
+    font-size:clamp(34px,5vw,52px);
+    margin:0 0 12px;
+    letter-spacing:-0.01em;
+  }
+  .sub{
+    font-size:16px;
+    color:var(--ink-soft);
+    max-width:560px;
+  }
+
+  .axis-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:var(--mono);
+    font-size:12px;
+    padding:3px 9px;
+    border:1px solid var(--ink);
+    border-radius:20px;
+    background:var(--paper);
+  }
+
+  section.prop{
+    margin-bottom:56px;
+    padding-top:8px;
+  }
+  .prop-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    border-bottom:1px solid var(--line);
+    padding-bottom:10px;
+    margin-bottom:18px;
+  }
+  .prop-name{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:22px;
+    color:var(--ink);
+  }
+  .prop-scope{
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:#fff;
+    background:var(--teal);
+    padding:3px 8px;
+    border-radius:3px;
+  }
+  .prop-scope.item{background:var(--brick);}
+  .prop-desc{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    max-width:640px;
+    margin-bottom:16px;
+  }
+
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .controls button{
+    font-family:var(--mono);
+    font-size:12.5px;
+    background:#fff;
+    border:1px solid var(--ink);
+    color:var(--ink);
+    padding:7px 12px;
+    border-radius:4px;
+    cursor:pointer;
+    transition:transform .08s ease, background .12s ease;
+  }
+  .controls button:hover{background:var(--paper-dim);}
+  .controls button.active{
+    background:var(--ink);
+    color:var(--paper);
+    transform:translateY(-1px);
+  }
+  .controls input[type=range]{
+    accent-color:var(--teal-deep);
+    width:120px;
+  }
+  .range-label{
+    font-family:var(--mono);
+    font-size:12.5px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:#fff;
+    border:1px solid var(--line);
+    padding:5px 10px;
+    border-radius:4px;
+  }
+
+  .demo-row{
+    display:grid;
+    grid-template-columns:230px 1fr;
+    gap:16px;
+    align-items:stretch;
+  }
+  @media (max-width:640px){
+    .demo-row{grid-template-columns:1fr;}
+  }
+  .code-panel{
+    background:var(--ink);
+    color:#DCE7E3;
+    font-family:var(--mono);
+    font-size:13px;
+    line-height:1.65;
+    padding:16px 16px;
+    border-radius:6px;
+    margin:0;
+    white-space:pre;
+    overflow:auto;
+  }
+  .code-panel .sel{color:#8FB6AE;}
+  .code-panel .prop{color:var(--amber);}
+  .code-panel .val{color:#9FD8CF;}
+  .code-panel .brace{color:#7C8A86;}
+  .code-panel .cmt{color:#6E7C78; font-style:italic;}
+  .stage{
+    background:#fff;
+    border:1px solid var(--ink);
+    border-radius:6px;
+    padding:18px;
+    position:relative;
+    overflow:auto;
+  }
+  .demo{
+    min-height:150px;
+    border:1px dashed var(--line);
+    padding:10px;
+    gap:10px;
+    display:flex;
+  }
+  .box{
+    background:var(--box-a);
+    border:1px solid var(--ink);
+    border-radius:4px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:var(--mono);
+    font-size:13px;
+    font-weight:600;
+    min-width:44px;
+    min-height:44px;
+    padding:8px 12px;
+    color:var(--ink);
+  }
+  .box:nth-child(2){background:var(--box-b);}
+  .box:nth-child(3){background:var(--box-c);}
+  .box:nth-child(4){background:var(--box-a);}
+  .box:nth-child(5){background:var(--box-b);}
+
+  code.inline{
+    font-family:var(--mono);
+    background:var(--paper-dim);
+    padding:1px 6px;
+    border-radius:3px;
+    font-size:13px;
+  }
+
+  table.valtable{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:16px;
+    font-size:13.5px;
+  }
+  table.valtable th, table.valtable td{
+    text-align:left;
+    padding:8px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  table.valtable th{
+    font-family:var(--mono);
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-soft);
+  }
+  table.valtable td:first-child{
+    font-family:var(--mono);
+    font-weight:600;
+    white-space:nowrap;
+  }
+
+  .contents-nav{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:8px;
+  }
+  .contents-nav a{
+    font-family:var(--mono);
+    font-size:12px;
+    text-decoration:none;
+    color:var(--ink);
+    border:1px solid var(--line);
+    padding:5px 10px;
+    border-radius:16px;
+    background:#fff;
+  }
+  .contents-nav a:hover{border-color:var(--ink);}
+
+  footer{
+    margin-top:60px;
+    padding-top:20px;
+    border-top:2px solid var(--ink);
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">CSS · Layout Reference</div>
+    <h1>The Flexbox Field Guide</h1>
+    <p class="sub">Every flexbox property, live. Click the buttons — the boxes below actually re-render with real CSS, not screenshots. Container properties go on the parent; item properties go on individual children.</p>
+    <div style="margin-top:14px;">
+      <span class="axis-badge">↔ main axis</span>
+      <span class="axis-badge" style="margin-left:8px;">↕ cross axis</span>
+    </div>
+  </header>
+
+  <nav class="contents-nav">
+    <a href="#display">display</a>
+    <a href="#flex-direction">flex-direction</a>
+    <a href="#flex-wrap">flex-wrap</a>
+    <a href="#justify-content">justify-content</a>
+    <a href="#align-items">align-items</a>
+    <a href="#align-content">align-content</a>
+    <a href="#gap">gap</a>
+    <a href="#order">order</a>
+    <a href="#flex-grow">flex-grow</a>
+    <a href="#flex-shrink">flex-shrink</a>
+    <a href="#flex-basis">flex-basis</a>
+    <a href="#flex">flex (shorthand)</a>
+    <a href="#align-self">align-self</a>
+  </nav>
+
+  <!-- DISPLAY -->
+  <section class="prop" id="display">
+    <div class="prop-head">
+      <span class="prop-name">display</span>
+      <span class="prop-scope">container</span>
+    </div>
+    <p class="prop-desc">Turns an element into a flex container. Its direct children become <em>flex items</em> and immediately line up in a row, stretch to equal height, and stop respecting <code class="inline">float</code> or <code class="inline">vertical-align</code>. Everything else on this page only works once this is set.</p>
+    <div class="controls" id="ctl-display">
+      <button data-v="flex" class="active">flex</button>
+      <button data-v="inline-flex">inline-flex</button>
+      <button data-v="block">block (off)</button>
+    </div>
+    <div class="demo-row">
+      <pre class="code-panel" id="code-display"><span class="sel">.container</span> <span class="brace">{</span>
+  <span class="prop">display</span>: <span class="val">flex</span>;
+<span class="brace">}</span></pre>
+      <div class="stage" id="stage-display">
+        <div class="demo" id="demo-display">
+          <div class="box">1</div>
+          <div class="box">2</div>
+          <div class="box">3</div>
+        </div>
+      </div>
+    </div>
+    <table class="valtable">
+      <tr><th>value</th><th>effect</th></tr>
+      <tr><td>flex</td><td>Container becomes a block-level flex box, full width available.</td></tr>
+      <tr><td>inline-flex</td><td>Same, but the container itself behaves inline — only as wide as its content.</td></tr>
+      <tr><td>(unset)</td><td>Children behave as normal block elements — flex properties do nothing.</td></tr>
+    </table>
+  </section>
+
+  <!-- FLEX DIRECTION -->
+  <section class="prop" id="flex-direction">
+    <div class="prop-head">
+      <span class="prop-name">flex-direction</span>
+      <span class="prop-scope">container</span>
+    </div>
+    <p class="prop-desc">Sets the <strong>main axis</strong> — the direction items are laid out in. Everything else (justify-content, flex-grow, etc.) is defined relative to this axis, not to literal left/right.</p>
+    <div class="controls" id="ctl-flex-direction">
+      <button data-v="row" class="active">row</button>
+      <button data-v="row-reverse">row-reverse</button>
+      <button data-v="column">column</button>
+      <button data-v="column-reverse">column-reverse</button>
+    </div>
+    <div class="demo-row">
+      <pre class="code-panel" id="code-flex-direction"><span class="sel">.container</span> <span class="brace">{</span>
+  <span class="prop">display</span>: <span class="val">flex</span>;
+  <span class="prop">flex-direction</span>: <span class="val">row</span>;
+<span class="brace">}</span></pre>
+      <div class="stage" id="stage-flex-direction">
+        <div class="demo" id="demo-flex-direction" style="flex-direction:row;">
+          <div class="box">1</div>
+          <div class="box">2</div>
+          <div class="box">3</div>
+        </div>
+      </div>
+    </div>
+    <table class="valtable">
+      <tr><th>value</th><th>effect</th></tr>
+      <tr><td>row</td><td>Left → right (default). Main axis = horizontal.</td></tr>
+      <tr><td>row-reverse</td><td>Right → left. Same axis, order flipped.</td></tr>
+      <tr><td>column</td><td>Top → bottom. Main axis = vertical.</td></tr>
+      <tr><td>column-reverse</td><td>Bottom → top.</td></tr>
+    </table>
+  </section>
+
+  <!-- FLEX WRAP -->
+  <section class="prop" id="flex-wrap">
+    <div class="prop-head">
+      <span class="prop-name">flex-wrap</span>
+      <span class="prop-scope">container</span>
+    </div>
+    <p class="prop-desc">Controls whether items are forced onto one line (shrinking to fit) or allowed to spill onto new lines. Watch what happens when 6 boxes don't fit in the row.</p>
+    <div class="controls" id="ctl-flex-wrap">
+      <button data-v="nowrap" class="active">nowrap</button>
+      <button data-v="wrap">wrap</button>
+      <button data-v="wrap-reverse">wrap-reverse</button>
+    </div>
+    <div class="demo-row">
+      <pre class="code-panel" id="code-flex-wrap"><span class="sel">.container</span> <span class="brace">{</span>
+  <span class="prop">display</span>: <span class="val">flex</span>;
+  <span class="prop">flex-wrap</span>: <span class="val">nowrap</span>;
+<span class="brace">}</span></pre>
+      <div class="stage" id="stage-flex-wrap">
+        <div class="demo" id="demo-flex-wrap" style="flex-wrap:nowrap;">
+          <div class="box" style="min-width:120px;">1</div>
+          <div class="box" style="min-width:120px;">2</div>
+          <div class="box" style="min-width:120px;">3</div>
+          <div class="box" style="min-width:120px;">4</div>
+          <div class="box" style="min-width:120px;">5</div>
+          <div class="box" style="min-width:120px;">6</div>
+        </div>
+      </div>
+    </div>
+    <table class="valtable">
+      <tr><th>value</th><th>effect</th></tr>
+      <tr><td>nowrap</td><td>Default. All items squeeze onto one line, even if they overflow or shrink oddly.</td></tr>
+      <tr><td>wrap</td><td>Items that don't fit drop to a new line, top to bottom.</td></tr>
+      <tr><td>wrap-reverse</td><td>Same wrapping, but new lines stack upward instead of downward.</td></tr>
+    </table>
+    <p class="prop-desc" style="margin-top:12px;">Shorthand: <code class="inline">flex-flow: &lt;flex-direction&gt; &lt;flex-wrap&gt;</code> sets both in one line, e.g. <code class="inline">flex-flow: row wrap;</code></p>
+  </section>
+
+  <!-- JUSTIFY CONTENT -->
+  <section class="prop" id="justify-content">
+    <div class="prop-head">
+      <span class="prop-name">justify-content</span>
+      <span class="prop-scope">container</span>
+    </div>
+    <p class="prop-desc">Distributes items along the <strong>main axis</strong> — the leftover space after the items themselves. This is the single most-reached-for flexbox property.</p>
+    <div class="controls" id="ctl-justify-content">
+      <button data-v="flex-start" class="active">flex-start</button>
+      <button data-v="flex-end">flex-end</button>
+      <button data-v="center">center</button>
+      <button data-v="space-between">space-between</button>
+      <button data-v="space-around">space-around</button>
+      <button data-v="space-evenly">space-evenly</button>
+    </div>
+    <div class="demo-row">
+      <pre class="code-panel" id="code-justify-content"><span class="sel">.container</span> <span class="brace">{</span>
+  <span class="prop">display</span>: <span class="val">flex</span>;
+  <span class="prop">justify-content</span>: <span class="val">flex-start</span>;
+<span class="brace">}</span></pre>
+      <div class="stage" id="stage-justify-content">
+        <div class="demo" id="demo-justify-content" style="justify-content:flex-start;">
+          <div class="box">1</div>
+          <div class="box">2</div>
+          <div class="box">3</div>
+        </div>
+      </div>
+    </div>
+    <table class="valtable">
+      <tr><th>value</th><th>effect</th></tr>
+      <tr><td>flex-start</td><td>Items packed to the start of the main axis (default).</td></tr>
+      <tr><td>flex-end</td><td>Items packed to the end.</td></tr>
+      <tr><td>center</td><td>Items packed together in the middle.</td></tr>
+      <tr><td>space-between</td><td>Equal gaps between items; no gap at the outer edges.</td></tr>
+      <tr><td>space-around</td><td>Equal gap around each item — edge gaps are half-size compared to between-item gaps.</td></tr>
+      <tr><td>space-evenly</td><td>Every gap, including the outer edges, is exactly equal.</td></tr>
+    </table>
+  </section>
+
+  <!-- ALIGN ITEMS -->
+  <section class="prop" id="align-items">
+    <div class="prop-head">
+      <span class="prop-name">align-items</span>
+      <span class="prop-scope">container</span>
+    </div>
+    <p class="prop-desc">Positions items along the <strong>cross axis</strong> (perpendicular to main axis) — for a single line of items. This is the "vertical centering" property everyone searches for.</p>
+    <div class="controls" id="ctl-align-items">
+      <button data-v="stretch" class="active">stretch</button>
+      <button data-v="flex-start">flex-start</button>
+      <button data-v="flex-end">flex-end</button>
+      <button data-v="center">center</button>
+      <button data-v="baseline">baseline</button>
+    </div>
+    <div class="demo-row">
+      <pre class="code-panel" id="code-align-items"><span class="sel">.container</span> <span class="brace">{</span>
+  <span class="prop">display</span>: <span class="val">flex</span>;
+  <span class="prop">align-items</span>: <span class="val">stretch</span>;
+<span class="brace">}</span></pre>
+      <div class="stage" id="stage-align-items">
+        <div class="demo" id="demo-align-items" style="align-items:stretch; min-height:170px;">
+          <div class="box" style="height:auto;">1</div>
+          <div class="box" style="font-size:24px; padding-top:24px;">2 big</div>
+          <div class="box">3</div>
+        </div>
+      </div>
+    </div>
+    <table class="valtable">
+      <tr><th>value</th><th>effect</th></tr>
+      <tr><td>stretch</td><td>Items stretch to fill the container's cross-axis size (default). Boxes without a set height grow to match the tallest.</td></tr>
+      <tr><td>flex-start</td><td>Items align to the start of the cross axis (top, in a row).</td></tr>
+      <tr><td>flex-end</td><td>Items align to the end (bottom, in a row).</td></tr>
+      <tr><td>center</td><td>Items centered on the cross axis — classic vertical centering.</td></tr>
+      <tr><td>baseline</td><td>Items align so their text baselines line up.</td></tr>
+    </table>
+  </section>
+
+  <!-- ALIGN CONTENT -->
+  <section class="prop" id="align-content">
+    <div class="prop-head">
+      <span class="prop-name">align-content</span>
+      <span class="prop-scope">container</span>
+    </div>
+    <p class="prop-desc">Like <code class="inline">justify-content</code>, but for the cross axis, and it only does anything when there are <strong>multiple wrapped lines</strong> with extra space to distribute. Needs <code class="inline">flex-wrap: wrap</code> to matter — try it below with 6 boxes.</p>
+    <div class="controls" id="ctl-align-content">
+      <button data-v="stretch" class="active">stretch</button>
+      <button data-v="flex-start">flex-start</button>
+      <button data-v="flex-end">flex-end</button>
+      <button data-v="center">center</button>
+      <button data-v="space-between">space-between</button>
+      <button data-v="space-around">space-around</button>
+    </div>
+    <div class="demo-row">
+      <pre class="code-panel" id="code-align-content"><span class="sel">.container</span> <span class="brace">{</span>
+  <span class="prop">display</span>: <span class="val">flex</span>;
+  <span class="prop">flex-wrap</span>: <span class="val">wrap</span>;
+  <span class="prop">align-content</span>: <span class="val">stretch</span>;
+<span class="brace">}</span></pre>
+      <div class="stage" id="stage-align-content">
+        <div class="demo" id="demo-align-content" style="flex-wrap:wrap; align-content:stretch; min-height:260px;">
+          <div class="box" style="min-width:38%;">1</div>
+          <div class="box" style="min-width:38%;">2</div>
+          <div class="box" style="min-width:38%;">3</div>
+          <div class="box" style="min-width:38%;">4</div>
+        </div>
+      </div>
+    </div>
+    <table class="valtable">
+      <tr><th>value</th><th>effect</th></tr>
+      <tr><td>stretch</td><td>Lines stretch to fill the container's cross-axis space (default).</td></tr>
+      <tr><td>flex-start</td><td>Lines packed to the start of the cross axis.</td></tr>
+      <tr><td>flex-end</td><td>Lines packed to the end.</td></tr>
+      <tr><td>center</td><td>Lines packed to the center.</td></tr>
+      <tr><td>space-between</td><td>Equal space between lines only.</td></tr>
+      <tr><td>space-around</td><td>Equal space around each line.</td></tr>
+    </table>
+  </section>
+
+  <!-- GAP -->
+  <section class="prop" id="gap">
+    <div class="prop-head">
+      <span class="prop-name">gap</span>
+      <span class="prop-scope">container</span>
+    </div>
+    <p class="prop-desc">Puts fixed space <em>between</em> items — never at the outer edges. Modern replacement for margin hacks. Also written as <code class="inline">row-gap</code> and <code class="inline">column-gap</code> individually.</p>
+    <div class="controls">
+      <span class="range-label">gap: <span id="gap-val">10</span>px <input type="range" id="ctl-gap" min="0" max="48" value="10"></span>
+    </div>
+    <div class="demo-row">
+      <pre class="code-panel" id="code-gap"><span class="sel">.container</span> <span class="brace">{</span>
+  <span class="prop">display</span>: <span class="val">flex</span>;
+  <span class="prop">gap</span>: <span class="val">10px</span>;
+<span class="brace">}</span></pre>
+      <div class="stage" id="stage-gap">
+        <div class="demo" id="demo-gap" style="gap:10px;">
+          <div class="box">1</div>
+          <div class="box">2</div>
+          <div class="box">3</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr style="border:none;border-top:2px solid var(--ink); margin:56px 0 40px;">
+  <div class="eyebrow">The next five go on children, not the container</div>
+
+  <!-- ORDER -->
+  <section class="prop" id="order">
+    <div class="prop-head">
+      <span class="prop-name">order</span>
+      <span class="prop-scope item">item</span>
+    </div>
+    <p class="prop-desc">Reorders items visually without touching HTML source order. Default is <code class="inline">0</code> for every item; lower numbers go first. Watch box "1" move as you raise its order.</p>
+    <div class="controls">
+      <span class="range-label">order of box 1: <span id="order-val">0</span> <input type="range" id="ctl-order" min="-2" max="4" value="0"></span>
+    </div>
+    <div class="demo-row">
+      <pre class="code-panel" id="code-order"><span class="cmt">/* box 1 */</span>
+<span class="sel">.item-1</span> <span class="brace">{</span>
+  <span class="prop">order</span>: <span class="val">0</span>;
+<span class="brace">}</span></pre>
+      <div class="stage" id="stage-order">
+        <div class="demo">
+          <div class="box" id="order-box1" style="order:0;">1</div>
+          <div class="box" style="order:1;">2</div>
+          <div class="box" style="order:2;">3</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLEX GROW -->
+  <section class="prop" id="flex-grow">
+    <div class="prop-head">
+      <span class="prop-name">flex-grow</span>
+      <span class="prop-scope item">item</span>
+    </div>
+    <p class="prop-desc">A unitless number that says how much of the <strong>leftover space</strong> an item should claim, relative to its siblings. Default <code class="inline">0</code> means "don't grow." Box 2 below is set to grow — raise it and watch it eat the free space.</p>
+    <div class="controls">
+      <span class="range-label">flex-grow on box 2: <span id="grow-val">1</span> <input type="range" id="ctl-grow" min="0" max="6" value="1"></span>
+    </div>
+    <div class="demo-row">
+      <pre class="code-panel" id="code-grow"><span class="cmt">/* box 2 */</span>
+<span class="sel">.item-2</span> <span class="brace">{</span>
+  <span class="prop">flex-grow</span>: <span class="val">1</span>;
+<span class="brace">}</span></pre>
+      <div class="stage" id="stage-grow">
+        <div class="demo">
+          <div class="box">1</div>
+          <div class="box" id="grow-box2" style="flex-grow:1;">2 (grows)</div>
+          <div class="box">3</div>
+        </div>
+      </div>
+    </div>
+    <p class="prop-desc" style="margin-top:12px;">If <em>every</em> item has <code class="inline">flex-grow: 1</code>, leftover space splits evenly and they end up equal width — the classic "equal columns" trick.</p>
+  </section>
+
+  <!-- FLEX SHRINK -->
+  <section class="prop" id="flex-shrink">
+    <div class="prop-head">
+      <span class="prop-name">flex-shrink</span>
+      <span class="prop-scope item">item</span>
+    </div>
+    <p class="prop-desc">The inverse of grow: how much an item is allowed to shrink when there <strong>isn't enough space</strong>. Default is <code class="inline">1</code> (shrinks normally). Set to <code class="inline">0</code> to make an item refuse to shrink, even if siblings get crushed.</p>
+    <div class="controls" id="ctl-shrink">
+      <button data-v="1" class="active">shrink: 1 (default)</button>
+      <button data-v="0">shrink: 0 (rigid)</button>
+      <button data-v="3">shrink: 3 (aggressive)</button>
+    </div>
+    <div class="demo-row">
+      <pre class="code-panel" id="code-shrink"><span class="cmt">/* box 2 */</span>
+<span class="sel">.item-2</span> <span class="brace">{</span>
+  <span class="prop">flex-shrink</span>: <span class="val">1</span>;
+<span class="brace">}</span></pre>
+      <div class="stage" id="stage-shrink">
+        <div class="demo" style="flex-wrap:nowrap;">
+          <div class="box" style="min-width:180px; flex-shrink:1;">1 · min 180px</div>
+          <div class="box" id="shrink-box2" style="min-width:180px; flex-shrink:1;">2 · min 180px</div>
+          <div class="box" style="min-width:180px; flex-shrink:1;">3 · min 180px</div>
+        </div>
+      </div>
+    </div>
+    <p class="prop-desc" style="margin-top:12px;">Container here is too narrow for all three boxes at 180px each — shrink decides who absorbs the deficit.</p>
+  </section>
+
+  <!-- FLEX BASIS -->
+  <section class="prop" id="flex-basis">
+    <div class="prop-head">
+      <span class="prop-name">flex-basis</span>
+      <span class="prop-scope item">item</span>
+    </div>
+    <p class="prop-desc">The item's starting size along the main axis, <em>before</em> grow/shrink are applied. Think of it as a smarter <code class="inline">width</code> (or <code class="inline">height</code> in column mode). Default is <code class="inline">auto</code> — use the item's own content/width.</p>
+    <div class="controls">
+      <span class="range-label">flex-basis on box 1: <span id="basis-val">120</span>px <input type="range" id="ctl-basis" min="40" max="400" value="120"></span>
+    </div>
+    <div class="demo-row">
+      <pre class="code-panel" id="code-basis"><span class="cmt">/* box 1 */</span>
+<span class="sel">.item-1</span> <span class="brace">{</span>
+  <span class="prop">flex-basis</span>: <span class="val">120px</span>;
+<span class="brace">}</span></pre>
+      <div class="stage" id="stage-basis">
+        <div class="demo">
+          <div class="box" id="basis-box1" style="flex-basis:120px; flex-grow:0; flex-shrink:0;">1</div>
+          <div class="box">2</div>
+          <div class="box">3</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLEX SHORTHAND -->
+  <section class="prop" id="flex">
+    <div class="prop-head">
+      <span class="prop-name">flex</span>
+      <span class="prop-scope item">item</span>
+    </div>
+    <p class="prop-desc">Shorthand for <code class="inline">flex-grow flex-shrink flex-basis</code> in one line. This is what you'll actually type in real projects — the three long-hand properties above exist mostly so you understand what this is doing.</p>
+    <div class="controls" id="ctl-flex-short">
+      <button data-v="0 1 auto" class="active">flex: initial (0 1 auto)</button>
+      <button data-v="1 1 0%">flex: 1 (1 1 0%)</button>
+      <button data-v="auto">flex: auto (1 1 auto)</button>
+      <button data-v="none">flex: none (0 0 auto)</button>
+    </div>
+    <div class="demo-row">
+      <pre class="code-panel" id="code-flex-short"><span class="sel">.item</span> <span class="brace">{</span>
+  <span class="prop">flex</span>: <span class="val">0 1 auto</span>;
+<span class="brace">}</span></pre>
+      <div class="stage" id="stage-flex-short">
+        <div class="demo" id="demo-flex-short">
+          <div class="box" style="flex:0 1 auto;">1 long content here</div>
+          <div class="box" style="flex:0 1 auto;">2</div>
+          <div class="box" style="flex:0 1 auto;">3</div>
+        </div>
+      </div>
+    </div>
+    <table class="valtable">
+      <tr><th>keyword</th><th>expands to</th><th>meaning</th></tr>
+      <tr><td>initial</td><td>0 1 auto</td><td>Default. Size by content, can shrink, won't grow.</td></tr>
+      <tr><td>flex: 1</td><td>1 1 0%</td><td>Ignore content size, split space equally with siblings on flex:1.</td></tr>
+      <tr><td>auto</td><td>1 1 auto</td><td>Size by content, but also grow/shrink to fill space.</td></tr>
+      <tr><td>none</td><td>0 0 auto</td><td>Completely rigid — ignores available space entirely.</td></tr>
+    </table>
+  </section>
+
+  <!-- ALIGN SELF -->
+  <section class="prop" id="align-self">
+    <div class="prop-head">
+      <span class="prop-name">align-self</span>
+      <span class="prop-scope item">item</span>
+    </div>
+    <p class="prop-desc">Overrides <code class="inline">align-items</code> for one specific item on the cross axis. Every value is identical to align-items — this just applies to a single child instead of all of them.</p>
+    <div class="controls" id="ctl-align-self">
+      <button data-v="auto" class="active">auto</button>
+      <button data-v="flex-start">flex-start</button>
+      <button data-v="flex-end">flex-end</button>
+      <button data-v="center">center</button>
+      <button data-v="stretch">stretch</button>
+    </div>
+    <div class="demo-row">
+      <pre class="code-panel" id="code-align-self"><span class="cmt">/* box 2 */</span>
+<span class="sel">.item-2</span> <span class="brace">{</span>
+  <span class="prop">align-self</span>: <span class="val">auto</span>;
+<span class="brace">}</span></pre>
+      <div class="stage" id="stage-align-self">
+        <div class="demo" style="align-items:flex-start; min-height:170px;">
+          <div class="box">1</div>
+          <div class="box" id="self-box2" style="align-self:auto;">2 (self)</div>
+          <div class="box">3</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    flexbox-field-guide.html · every control above renders real CSS live, no screenshots
+  </footer>
+</div>
+
+<script>
+function wireButtonGroup(ctlId, apply){
+  const group = document.getElementById(ctlId);
+  group.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      group.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      apply(btn.dataset.v);
+    });
+  });
+}
+
+function setCode(panelId, lines){
+  // lines: array of {sel, prop, val, cmt} rendered in order, sel/prop lines optional
+  document.getElementById(panelId).innerHTML = lines;
+}
+
+wireButtonGroup('ctl-display', v=>{
+  document.getElementById('demo-display').style.display = v;
+  setCode('code-display', '<span class="sel">.container</span> <span class="brace">{</span>\n  <span class="prop">display</span>: <span class="val">'+v+'</span>;\n<span class="brace">}</span>');
+});
+
+wireButtonGroup('ctl-flex-direction', v=>{
+  document.getElementById('demo-flex-direction').style.flexDirection = v;
+  setCode('code-flex-direction', '<span class="sel">.container</span> <span class="brace">{</span>\n  <span class="prop">display</span>: <span class="val">flex</span>;\n  <span class="prop">flex-direction</span>: <span class="val">'+v+'</span>;\n<span class="brace">}</span>');
+});
+
+wireButtonGroup('ctl-flex-wrap', v=>{
+  document.getElementById('demo-flex-wrap').style.flexWrap = v;
+  setCode('code-flex-wrap', '<span class="sel">.container</span> <span class="brace">{</span>\n  <span class="prop">display</span>: <span class="val">flex</span>;\n  <span class="prop">flex-wrap</span>: <span class="val">'+v+'</span>;\n<span class="brace">}</span>');
+});
+
+wireButtonGroup('ctl-justify-content', v=>{
+  document.getElementById('demo-justify-content').style.justifyContent = v;
+  setCode('code-justify-content', '<span class="sel">.container</span> <span class="brace">{</span>\n  <span class="prop">display</span>: <span class="val">flex</span>;\n  <span class="prop">justify-content</span>: <span class="val">'+v+'</span>;\n<span class="brace">}</span>');
+});
+
+wireButtonGroup('ctl-align-items', v=>{
+  document.getElementById('demo-align-items').style.alignItems = v;
+  setCode('code-align-items', '<span class="sel">.container</span> <span class="brace">{</span>\n  <span class="prop">display</span>: <span class="val">flex</span>;\n  <span class="prop">align-items</span>: <span class="val">'+v+'</span>;\n<span class="brace">}</span>');
+});
+
+wireButtonGroup('ctl-align-content', v=>{
+  document.getElementById('demo-align-content').style.alignContent = v;
+  setCode('code-align-content', '<span class="sel">.container</span> <span class="brace">{</span>\n  <span class="prop">display</span>: <span class="val">flex</span>;\n  <span class="prop">flex-wrap</span>: <span class="val">wrap</span>;\n  <span class="prop">align-content</span>: <span class="val">'+v+'</span>;\n<span class="brace">}</span>');
+});
+
+const gapSlider = document.getElementById('ctl-gap');
+gapSlider.addEventListener('input', ()=>{
+  document.getElementById('demo-gap').style.gap = gapSlider.value+'px';
+  document.getElementById('gap-val').textContent = gapSlider.value;
+  setCode('code-gap', '<span class="sel">.container</span> <span class="brace">{</span>\n  <span class="prop">display</span>: <span class="val">flex</span>;\n  <span class="prop">gap</span>: <span class="val">'+gapSlider.value+'px</span>;\n<span class="brace">}</span>');
+});
+
+const orderSlider = document.getElementById('ctl-order');
+orderSlider.addEventListener('input', ()=>{
+  document.getElementById('order-box1').style.order = orderSlider.value;
+  document.getElementById('order-val').textContent = orderSlider.value;
+  setCode('code-order', '<span class="cmt">/* box 1 */</span>\n<span class="sel">.item-1</span> <span class="brace">{</span>\n  <span class="prop">order</span>: <span class="val">'+orderSlider.value+'</span>;\n<span class="brace">}</span>');
+});
+
+const growSlider = document.getElementById('ctl-grow');
+growSlider.addEventListener('input', ()=>{
+  document.getElementById('grow-box2').style.flexGrow = growSlider.value;
+  document.getElementById('grow-val').textContent = growSlider.value;
+  setCode('code-grow', '<span class="cmt">/* box 2 */</span>\n<span class="sel">.item-2</span> <span class="brace">{</span>\n  <span class="prop">flex-grow</span>: <span class="val">'+growSlider.value+'</span>;\n<span class="brace">}</span>');
+});
+
+wireButtonGroup('ctl-shrink', v=>{
+  document.getElementById('shrink-box2').style.flexShrink = v;
+  setCode('code-shrink', '<span class="cmt">/* box 2 */</span>\n<span class="sel">.item-2</span> <span class="brace">{</span>\n  <span class="prop">flex-shrink</span>: <span class="val">'+v+'</span>;\n<span class="brace">}</span>');
+});
+
+const basisSlider = document.getElementById('ctl-basis');
+basisSlider.addEventListener('input', ()=>{
+  document.getElementById('basis-box1').style.flexBasis = basisSlider.value+'px';
+  document.getElementById('basis-val').textContent = basisSlider.value;
+  setCode('code-basis', '<span class="cmt">/* box 1 */</span>\n<span class="sel">.item-1</span> <span class="brace">{</span>\n  <span class="prop">flex-basis</span>: <span class="val">'+basisSlider.value+'px</span>;\n<span class="brace">}</span>');
+});
+
+wireButtonGroup('ctl-flex-short', v=>{
+  document.querySelectorAll('#demo-flex-short .box').forEach(b=>b.style.flex = v);
+  setCode('code-flex-short', '<span class="sel">.item</span> <span class="brace">{</span>\n  <span class="prop">flex</span>: <span class="val">'+v+'</span>;\n<span class="brace">}</span>');
+});
+
+wireButtonGroup('ctl-align-self', v=>{
+  document.getElementById('self-box2').style.alignSelf = v;
+  setCode('code-align-self', '<span class="cmt">/* box 2 */</span>\n<span class="sel">.item-2</span> <span class="brace">{</span>\n  <span class="prop">align-self</span>: <span class="val">'+v+'</span>;\n<span class="brace">}</span>');
+});
+</script>
+</body>
+</html>

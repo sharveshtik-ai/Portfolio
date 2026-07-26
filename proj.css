@@ -1,0 +1,50 @@
+.kl {
+    text-align: center;
+}
+
+.skills-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    padding: 30px;
+}
+
+.skill {
+    width: 220px;
+    min-height: 260px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+
+    background: #dab96d;
+    border-radius: 15px;
+    padding: 16px;
+    text-align: center;
+}
+
+.skill img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+
+.skill h3 {
+    margin: 6px 0;
+}
+
+.skill ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.skill li {
+    margin: 4px 0;
+}
+body{
+    background-image:url("C:/Users/sharv/Downloads/2a7cc9772cd21323f61c26862fa19a63.jpg");
+}
